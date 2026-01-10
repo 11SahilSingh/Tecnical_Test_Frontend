@@ -9,18 +9,22 @@ export default function QuestionCard(props){
     const [questionType,setQuestionType] = useState("");
     const [questionScore,setQuestionScore] = useState(0);
 
-    function handleEdit(questionPkId){
+    const [editQuestion,setEditQuestion] = useState({});
+
+    function handleEdit(){
         setEdit(true);
-         axios.put(`http://localhost:8080/technicalTestController/updateQuestion?questionPkId=${questionPkId}`,{
-            questionName : questionName,
-            questionDesc: questionDesc,
-            questionType: questionType,
-            questionScore: questionScore
+        setEditQuestion({...props.data});
+    }
+
+    function handleSubmit(){
+        axios.put(`http://localhost:8080/technicalTestController/updateQuestion`,editQuestion
+        ).then(()=>{
+            setEdit(false);
         })
     }
 
         function handleDelete(questionPkId){
-        console.log(questionPkId);
+        
         axios.delete(`http://localhost:8080/technicalTestController/deleteQuestion?questionPkId=${questionPkId}`,{
 
         })
@@ -30,11 +34,11 @@ export default function QuestionCard(props){
         <>
         {edit &&
         <Box sx={{ border: 1, borderRadius: 2, p: 3, maxWidth: 400, mx: 'auto', display: 'flex', flexDirection: 'column', gap: 2, }}>
-            <TextField label="Test Name" value={props?.data?.questionName} name="" size="small" sx={{margin:0.5}} onChange={(e)=>{setQuestionName(e.target.value)}}></TextField>            
-            <TextField label="Question Desc" value={props?.data?.questionDesc} size="small" sx={{margin:0.5}} onChange={(e)=>{setQuestionDesc(e.target.value)}}></TextField>
-            <TextField label="Total Questions" value={props?.data?.questionScore} size="small" sx={{margin:0.5}} onChange={(e)=>{setQuestionType(e.target.value)}}></TextField>
-            <TextField label="Total Questions" value={props?.data?.questionType} size="small" sx={{margin:0.5}} onChange={(e)=>{setQuestionName(e.target.value)}}></TextField>                      
-            <Button variant="contained" size="small" onClick={()=>{handleEdit(props?.data?.questionPkId)}}>DONE</Button>
+            <TextField label="Question Name" value={editQuestion.questionName || ""} name="" size="small" sx={{margin:0.5}} onChange={(e)=>setEditQuestion({...editQuestion,questionName:e.target.value})}></TextField>            
+            <TextField label="Question Desc" value={editQuestion.questionDesc || ""} size="small" sx={{margin:0.5}} onChange={(e)=>setEditQuestion({...editQuestion,questionDesc:e.target.value})}></TextField>
+            <TextField label="Question score" value={editQuestion.questionScore || ""} size="small" sx={{margin:0.5}} onChange={(e)=>setEditQuestion({...editQuestion,questionScore:e.target.value})}></TextField>
+            <TextField label="Question type" value={editQuestion.questionType || ""} size="small" sx={{margin:0.5}} onChange={(e)=>setEditQuestion({...editQuestion,questionType:e.target.value})}></TextField>                      
+            <Button variant="contained" size="small" onClick={()=>handleSubmit()} >DONE</Button>
             <Button variant="contained" color="error" size="small" onClick={()=>{setEdit(false)}}>CANCEL</Button>
         </Box>}
 
@@ -44,7 +48,7 @@ export default function QuestionCard(props){
             <Typography>Question Desc : {props?.data?.questionDesc} </Typography>
             <Typography>Question score : {props?.data?.questionScore} </Typography>
             <Button variant="contained" color="error" size="small" onClick={()=>{handleDelete(props?.data?.questionPkId)}}>DELETE</Button>
-            <Button sx={{marginLeft:2}} variant="contained"  size="small" onClick={()=>{handleEdit(props?.data?.questionPkId)}}>EDIT</Button>
+            <Button sx={{marginLeft:2}} variant="contained"  size="small" onClick={()=>{handleEdit()}}>EDIT</Button>
         </Box>}
         </>
     );

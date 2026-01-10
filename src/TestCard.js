@@ -22,7 +22,6 @@ export default function TestCard(props) {
         setEdit(true);
     }
 
-
     return (
         <>
             {
