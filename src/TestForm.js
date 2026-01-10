@@ -2,9 +2,12 @@ import { Box, Button, TextField } from '@mui/material';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import TestCard from './TestCard';
+import Section from './Section'
+import { useNavigate } from 'react-router-dom';
 
 function TestForm() {
-
+  
+  const navigate = useNavigate();
   const [testName, setTestName] = useState("");
   const [totalMarks, setTotalMarks] = useState(0);
   const [cuttOffMarks, setCuttOffMarks] = useState(0);
@@ -15,13 +18,14 @@ function TestForm() {
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showSection, setShowSection] = useState(false);
+
 
   function getAdmTest() {
     axios.get('http://localhost:8080/technicalTestController/getAdmTest?admTestPkId=null')
       .then((response) => {
         setDataList(response.data);
         setLoading(false);
-        console.log(dataList)
       }).catch((err) => {
         setError(err.message);
         setLoading(false);
@@ -32,10 +36,9 @@ function TestForm() {
     getAdmTest();
   }, [])
 
-  const handleSubmit =async () =>  {
+  const handleSubmit = async () =>  {
     setTestform(false)
-    console.log("value", testName, totalMarks, cuttOffMarks)
-    const response= await axios.post('http://localhost:8080/technicalTestController/postAdmTest', {
+    const response = await axios.post('http://localhost:8080/technicalTestController/postAdmTest', {
       admTestPkId: null,
       testName: testName,
       totalQuestions: parseInt(totalQuestions),
@@ -69,11 +72,10 @@ function TestForm() {
       }
 
       {
-       !testForm && dataList.length > 0 && !loading && dataList.map((d) => {
-          return <TestCard data={d} />
+        !testForm && dataList.length > 0 && !loading && dataList.map((d) => {
+          return <Box sx={{cursor:'pointer'}}onClick={() => navigate(`/section/${d.admTestPkId}`)}><TestCard data={d} /></Box> 
         })
       }
-
     </>
   );
 }
